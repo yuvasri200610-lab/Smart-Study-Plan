@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studyline — Smart Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#EEF1EC;
+  --surface:#FFFFFF;
+  --surface-2:#E4E8E1;
+  --ink:#1A1F1D;
+  --ink-soft:#5C645E;
+  --line:#D3D8CE;
+  --pine:#2F6F5E;
+  --pine-deep:#204A3F;
+  --amber:#E8A33D;
+  --amber-soft:#FBEBD1;
+  --brick:#C1503F;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(20,30,25,0.06),0 8px 24px rgba(20,30,25,0.06);
+}
+:root.dark{
+  --bg:#0F1420;
+  --surface:#171D2B;
+  --surface-2:#1F2736;
+  --ink:#E8EAF0;
+  --ink-soft:#9AA3B5;
+  --line:#2B3346;
+  --pine:#4FA88C;
+  --pine-deep:#3C8770;
+  --amber:#EFB65C;
+  --amber-soft:#2A2416;
+  --brick:#E07A67;
+  --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2,h3,.display{font-family:'Fraunces',serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+a{color:inherit;}
+::selection{background:var(--amber-soft);}
+
+/* ---------- Auth (split Welcome template) ---------- */
+:root{
+  --auth-blue:#1CA7D6;
+  --auth-blue-deep:#127A9E;
+  --auth-orange:#E2732E;
+}
+#auth-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:linear-gradient(180deg, #2BA8D1 0%, #6cc3de 55%, #EEF1EC 55%);
+}
+.auth-shell{
+  width:100%;max-width:920px;
+  display:grid;grid-template-columns:1fr 1fr;
+  background:var(--surface);
+  border-radius:26px;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(10,40,50,.25);
+  min-height:560px;
+}
+.auth-left{padding:44px 44px 36px;display:flex;flex-direction:column;justify-content:center;}
+.auth-mark{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.auth-mark .dot{width:9px;height:9px;border-radius:50%;background:var(--auth-orange);}
+.auth-mark span.txt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+.welcome-text{
+  font-family:'Caveat',cursive;font-weight:700;font-size:64px;line-height:1;margin:0 0 22px;
+  background:linear-gradient(100deg, var(--auth-blue) 35%, var(--auth-orange) 65%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.auth-left p.sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 22px;}
+.auth-credit{font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--ink-soft);margin:-16px 0 18px;}
+.field{margin-bottom:14px;position:relative;}
+.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;}
+.field input, .field select{
+  width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fff;color:var(--ink);font-size:14px;font-family:inherit;
+}
+.field input:focus, .field select:focus, button:focus-visible{
+  outline:none;border-color:var(--auth-blue);
+}
+.field .ok-check{position:absolute;right:13px;top:38px;color:var(--pine);font-size:15px;}
+.field-row-top{display:flex;justify-content:space-between;align-items:baseline;}
+.forgot-link{background:none;border:none;color:var(--auth-blue-deep);font-size:12.5px;font-weight:600;padding:0;}
+.btn-primary{
+  width:100%;padding:13px;border-radius:24px;border:none;margin-top:6px;
+  background:var(--auth-blue);color:#fff;font-weight:700;font-size:15px;
+  transition:background .15s ease;
+}
+.btn-primary:hover{background:var(--auth-blue-deep);}
+.auth-toggle{margin-top:16px;text-align:center;font-size:13px;color:var(--ink-soft);}
+.auth-toggle button{background:none;border:none;color:var(--auth-blue-deep);font-weight:700;font-size:13px;padding:0;}
+.auth-error{background:color-mix(in srgb, var(--brick) 12%, transparent);color:var(--brick);border:1px solid color-mix(in srgb, var(--brick) 30%, transparent);padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;}
+.hidden{display:none !important;}
+.social-divider{display:flex;align-items:center;gap:10px;margin:22px 0 14px;color:var(--ink-soft);font-size:12px;}
+.social-divider::before,.social-divider::after{content:'';flex:1;height:1px;background:var(--line);}
+.social-row{display:flex;gap:12px;}
+.social-btn{
+  flex:1;height:42px;border-radius:22px;border:none;background:var(--surface-2);
+  color:var(--ink-soft);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;
+}
+.social-btn:hover{background:var(--line);}
+.auth-right{position:relative;overflow:hidden;background:#3ec6e0;}
+.auth-right svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.auth-hero-nav{
+  position:absolute;top:22px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:2;flex-wrap:wrap;padding:0 20px;
+}
+.auth-hero-nav span{
+  background:rgba(255,255,255,.18);backdrop-filter:blur(3px);color:#fff;font-size:11.5px;font-weight:600;
+  padding:6px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.3);
+}
+@media(max-width:760px){
+  .auth-shell{grid-template-columns:1fr;max-width:420px;}
+  .auth-right{display:none;}
+  .welcome-text{font-size:52px;}
+}
+
+/* ---------- App shell ---------- */
+#app{display:none;min-height:100vh;grid-template-columns:220px 1fr;}
+#app.active{display:grid;}
+.sidebar{
+  border-right:1px solid var(--line);
+  padding:22px 16px;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:9px;padding:0 8px 22px;}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:none;}
+.brand span{font-family:'Fraunces',serif;font-weight:600;font-size:18px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:9px;margin-bottom:2px;
+  font-size:14px;font-weight:500;color:var(--ink-soft);
+  background:none;border:none;text-align:left;width:100%;
+}
+.nav-item .ic{width:18px;text-align:center;font-size:14px;}
+.nav-item:hover{background:var(--surface-2);color:var(--ink);}
+.nav-item.active{background:var(--pine);color:#fff;}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);}
+.user-chip{display:flex;align-items:center;gap:8px;padding:8px;font-size:13px;color:var(--ink-soft);}
+.user-chip .av{width:26px;height:26px;border-radius:50%;background:var(--amber-soft);color:var(--pine-deep);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none;}
+.small-btn{
+  width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink-soft);font-size:13px;margin-top:6px;
+}
+.small-btn:hover{border-color:var(--brick);color:var(--brick);}
+
+.main{padding:26px 32px 60px;overflow-x:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;}
+.topbar h1{font-size:24px;margin:0;font-weight:600;}
+.topbar .date{color:var(--ink-soft);font-size:13px;}
+.streak-badge{
+  font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px;
+  background:var(--amber-soft);color:#8a6414;padding:6px 12px;border-radius:20px;flex:none;
+}
+:root.dark .streak-badge{color:var(--amber);}
+.toggle-dark{
+  width:40px;height:24px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);position:relative;flex:none;
+}
+.toggle-dark::after{
+  content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--amber);transition:left .18s ease;
+}
+:root.dark .toggle-dark::after{left:18px;background:var(--pine);}
+
+.grid{display:grid;gap:16px;}
+.grid.stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:22px;}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+.stat .label{font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+.stat .value{font-family:'Fraunces',serif;font-size:30px;margin-top:6px;font-weight:600;}
+.stat .value.amber{color:var(--amber);}
+.stat .value.pine{color:var(--pine);}
+.stat .value.brick{color:var(--brick);}
+
+.section-title{font-size:15px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;justify-content:between;gap:8px;}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start;}
+@media(max-width:880px){.two-col{grid-template-columns:1fr;}}
+
+/* margin ruled list -- signature element */
+.ruled-list{position:relative;padding-left:18px;}
+.ruled-list::before{content:'';position:absolute;left:6px;top:2px;bottom:2px;width:2px;background:var(--line);}
+.task-row{
+  position:relative;display:flex;align-items:center;gap:10px;padding:10px 0 10px 16px;border-bottom:1px dashed var(--line);
+}
+.task-row:last-child{border-bottom:none;}
+.task-row::before{
+  content:'';position:absolute;left:-13px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--pine);
+}
+.task-row.done::before{background:var(--pine);}
+.task-row.done .task-name{text-decoration:line-through;color:var(--ink-soft);}
+.task-row .task-name{font-weight:500;font-size:14px;flex:1;}
+.task-row .task-meta{font-size:12px;color:var(--ink-soft);}
+.task-row .hrs{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--amber-soft);color:var(--pine-deep);padding:2px 7px;border-radius:6px;flex:none;}
+.task-row.break-row{background:var(--amber-soft);border-radius:8px;padding:10px 12px 10px 16px;border-bottom:none;margin:2px 0;}
+.task-row.break-row .task-name{color:#8a6414;}
+:root.dark .task-row.break-row .task-name{color:var(--amber);}
+.break-ic{font-size:15px;flex:none;}
+.chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;}
+.chk.checked{background:var(--pine);border-color:var(--pine);color:#fff;font-size:12px;}
+.empty-note{color:var(--ink-soft);font-size:13px;padding:14px 0;}
+
+.diff-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;}
+.diff-Easy{background:color-mix(in srgb, var(--pine) 15%, transparent);color:var(--pine);}
+.diff-Medium{background:var(--amber-soft);color:#8a6414;}
+.diff-Hard{background:color-mix(in srgb, var(--brick) 15%, transparent);color:var(--brick);}
+:root.dark .diff-Medium{color:var(--amber);}
+
+.exam-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.exam-row:last-child{border-bottom:none;}
+.exam-row .days{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);}
+.site-credit{text-align:right;font-size:11px;color:var(--ink-soft);margin-top:14px;font-weight:600;letter-spacing:.03em;}
+
+/* Subjects */
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.btn{padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink);}
+.btn:hover{border-color:var(--pine);color:var(--pine);}
+.btn.solid{background:var(--pine);color:#fff;border-color:var(--pine);}
+.btn.solid:hover{background:var(--pine-deep);}
+.btn.warn{background:none;border-color:var(--brick);color:var(--brick);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;color:var(--ink-soft);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:0 10px 10px;}
+td{padding:12px 10px;border-top:1px solid var(--line);}
+tr:hover td{background:var(--surface-2);}
+.icon-btn{background:none;border:none;color:var(--ink-soft);font-size:14px;padding:4px 6px;border-radius:6px;}
+.icon-btn:hover{background:var(--surface-2);color:var(--pine);}
+.icon-btn.del:hover{color:var(--brick);}
+
+.modal-bg{position:fixed;inset:0;background:rgba(15,20,30,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modal{background:var(--surface);border-radius:var(--radius);padding:26px;width:100%;max-width:420px;box-shadow:var(--shadow);border:1px solid var(--line);}
+.modal h3{margin:0 0 18px;font-size:19px;font-weight:600;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+.modal-actions button{flex:1;}
+
+/* Planner */
+.hours-bar{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);}
+.hours-bar input[type=number], .hours-bar input[type=time]{width:120px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',monospace;}
+.time-picker{display:flex;align-items:center;gap:4px;}
+.time-picker select{
+  padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-family:inherit;
+}
+.time-picker select#start-hour, .time-picker select#end-hour{width:52px;}
+.time-picker select#start-min, .time-picker select#end-min{width:60px;}
+.time-picker .colon{color:var(--ink-soft);font-weight:700;}
+.day-block{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);}
+.day-block .dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.day-block .dh .d{font-weight:600;font-size:14px;}
+.day-block .dh .tot{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);}
+.day-block.today{border-color:var(--amber);}
+.day-block.overdue{border-color:var(--brick);}
+
+/* Reports */
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.bar{width:100%;max-width:34px;background:var(--pine);border-radius:5px 5px 0 0;transition:height .3s ease;}
+.bar-col .lbl{margin-top:8px;font-size:11px;color:var(--ink-soft);}
+.bar-col .val{font-size:10px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.ring-wrap{display:flex;align-items:center;gap:20px;}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;}
+
+/* responsive */
+@media(max-width:760px){
+  #app.active{grid-template-columns:1fr;}
+  .sidebar{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;width:100%;flex-direction:row;
+    padding:8px 10px;border-right:none;border-top:1px solid var(--line);z-index:40;background:var(--surface);overflow-x:auto;}
+  .brand,.sidebar-foot{display:none;}
+  .nav-item{flex-direction:column;font-size:10px;gap:3px;padding:6px 10px;white-space:nowrap;}
+  .main{padding:18px 16px 90px;}
+  .two-col{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-shell">
+    <div class="auth-left">
+      <div class="auth-mark"><span class="dot"></span><span class="txt">Studyline</span></div>
+      <div class="welcome-text" id="auth-title">Welcome</div>
+      <div class="auth-credit">by Yuvasri T</div>
+      <p class="sub" id="auth-sub">Log in to pick up your study plan.</p>
+      <div id="auth-error" class="auth-error hidden"></div>
+      <form id="auth-form">
+        <div class="field" id="name-field" style="display:none;">
+          <label>Name</label>
+          <input type="text" id="reg-name" placeholder="Ada Lovelace">
+        </div>
+        <div class="field">
+          <label>Email / Username</label>
+          <input type="text" id="auth-username" placeholder="you@example.com" autocomplete="username">
+        </div>
+        <div class="field">
+          <div class="field-row-top">
+            <label style="margin-bottom:0;">Password</label>
+            <button type="button" class="forgot-link" id="forgot-btn">Forgot?</button>
+          </div>
+          <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password" style="margin-top:6px;">
+        </div>
+        <button type="submit" class="btn-primary" id="auth-submit">Log in</button>
+      </form>
+      <div class="auth-toggle">
+        <span id="toggle-text">New here?</span> <button id="toggle-mode">Create an account</button>
+      </div>
+      <div class="social-divider">or continue with</div>
+      <div class="social-row">
+        <button class="social-btn" type="button" title="Not available in this demo">f</button>
+        <button class="social-btn" type="button" title="Not available in this demo">G</button>
+        <button class="social-btn" type="button" title="Not available in this demo">⌘</button>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-hero-nav"><span>Dashboard</span><span>Planner</span><span>Reports</span><span>☰</span></div>
+      <svg viewBox="0 0 500 600" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="500" height="600" fill="#2BA8D1"/>
+        <path d="M500 60 C 380 90, 340 220, 460 260 C 500 272, 500 260, 500 260 Z" fill="#E2732E"/>
+        <path d="M180 210 C 90 240, 40 340, 60 430 C 90 560, 260 600, 420 600 L 500 600 L 500 260 C 430 200, 300 170, 180 210 Z" fill="#E2732E"/>
+        <path d="M230 430 C 250 390, 320 385, 345 425 C 360 450, 340 480, 300 482 C 255 484, 215 465, 230 430 Z" fill="#c85f22"/>
+        <path d="M0 470 C 60 450, 120 480, 190 460 C 270 435, 330 470, 410 450 C 460 438, 500 455, 500 455 L 500 600 L 0 600 Z" fill="#EAD2A4"/>
+        <path d="M0 505 C 70 485, 130 520, 210 500 C 300 478, 360 515, 440 495 C 470 487, 500 498, 500 498 L 500 600 L 0 600 Z" fill="#fff" opacity=".9"/>
+        <path d="M0 540 C 80 522, 150 552, 230 534 C 310 514, 380 548, 460 528 C 480 523, 500 530, 500 530 L 500 600 L 0 600 Z" fill="#fff" opacity=".6"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sidebar">
+    <div class="brand"><span class="dot"></span><span>Studyline</span></div>
+    <button class="nav-item active" data-view="dashboard"><span class="ic">◧</span> Dashboard</button>
+    <button class="nav-item" data-view="subjects"><span class="ic">▤</span> Subjects</button>
+    <button class="nav-item" data-view="planner"><span class="ic">◫</span> Planner</button>
+    <button class="nav-item" data-view="reports"><span class="ic">◔</span> Reports</button>
+    <div class="sidebar-foot">
+      <div class="user-chip"><span class="av" id="user-av">A</span><span id="user-name-label">—</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="view-title">Dashboard</h1>
+        <div class="date" id="today-str"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="streak-badge" id="streak-badge">🔥 0</div>
+        <button class="toggle-dark" id="dark-toggle" aria-label="Toggle dark mode"></button>
+        <button class="small-btn" id="logout-btn" style="width:auto;margin-top:0;padding:8px 14px;">Log out</button>
+      </div>
+    </div>
+
+    <div id="view-dashboard"></div>
+    <div id="view-subjects" class="hidden"></div>
+    <div id="view-planner" class="hidden"></div>
+    <div id="view-reports" class="hidden"></div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+/* ============ Storage helpers (per-user, in-browser persistent via localStorage) ============ */
+const STORAGE_PREFIX = 'studyline:';
+const memoryStore = {};
+let storageAvailable = true;
+try{
+  localStorage.setItem(STORAGE_PREFIX+'__test__','1');
+  localStorage.removeItem(STORAGE_PREFIX+'__test__');
+}catch(e){ storageAvailable = false; }
+
+async function sget(key){
+  try{
+    if(storageAvailable){
+      const raw = localStorage.getItem(STORAGE_PREFIX+key);
+      return raw ? JSON.parse(raw) : null;
+    }
+  }catch(e){ console.error('storage get failed', e); }
+  return memoryStore[key] !== undefined ? JSON.parse(memoryStore[key]) : null;
+}
+async function sset(key, val){
+  const str = (val===null||val===undefined) ? null : JSON.stringify(val);
+  if(str===null){ delete memoryStore[key]; } else { memoryStore[key] = str; }
+  try{
+    if(storageAvailable){
+      if(str===null) localStorage.removeItem(STORAGE_PREFIX+key);
+      else localStorage.setItem(STORAGE_PREFIX+key, str);
+    }
+  }catch(e){ console.error('storage set failed', e); storageAvailable = false; }
+}
+function showStorageWarningIfNeeded(){
+  if(storageAvailable) return;
+  const el = document.getElementById('auth-error');
+  if(el){
+    el.textContent = "This browser is blocking saved storage (common in private/incognito mode, or opening the file directly on some mobile browsers). You can still use the app, but your account and schedule will only last for this tab session and won't be there next time you open the page.";
+    el.classList.remove('hidden');
+  }
+}
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function todayISO(){ const d=new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); }
+function addDays(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function daysBetween(a,b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000); }
+function fmtDate(iso){ return new Date(iso+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+function fmtDateShort(iso){ return new Date(iso+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); }
+function mondayOf(iso){
+  const d = new Date(iso+'T00:00:00');
+  const dow = d.getDay(); // 0=Sun..6=Sat
+  const diff = dow===0 ? -6 : 1-dow;
+  return addDays(iso, diff);
+}
+
+/* ============ App State ============ */
+let session = null;      // { username, name }
+let userData = null;     // { subjects:[], tasks:[], dailyHours:3, darkMode:false }
+let currentView = 'dashboard';
+let authMode = 'login';
+
+const DIFF_WEIGHT = { Easy:1, Medium:1.6, Hard:2.3 };
+
+function userKey(u){ return 'user:'+u; }
+
+/* ============ Auth ============ */
+const authForm = document.getElementById('auth-form');
+const authError = document.getElementById('auth-error');
+
+document.getElementById('toggle-mode').addEventListener('click', ()=>{
+  authMode = authMode==='login' ? 'register' : 'login';
+  document.getElementById('name-field').style.display = authMode==='register' ? 'block':'none';
+  document.getElementById('auth-title').textContent = authMode==='login' ? 'Welcome back' : 'Create your account';
+  document.getElementById('auth-sub').textContent = authMode==='login' ? 'Log in to pick up your study plan.' : 'A few seconds, then straight to planning.';
+  document.getElementById('auth-submit').textContent = authMode==='login' ? 'Log in' : 'Create account';
+  document.getElementById('toggle-text').textContent = authMode==='login' ? 'New here?' : 'Already have an account?';
+  document.getElementById('toggle-mode').textContent = authMode==='login' ? 'Create an account' : 'Log in';
+  authError.classList.add('hidden');
+});
+
+authForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  authError.classList.add('hidden');
+  const username = document.getElementById('auth-username').value.trim().toLowerCase();
+  const password = document.getElementById('auth-password').value;
+  const name = document.getElementById('reg-name').value.trim();
+
+  if(!username || !password){ showAuthError('Enter a username and password.'); return; }
+
+  if(authMode==='register'){
+    const existing = await sget(userKey(username));
+    if(existing){ showAuthError('That username is taken.'); return; }
+    const fresh = {
+      username, name: name || username, password,
+      subjects: [], tasks: [], dailyHours: 3, startTime: '09:00', endTime: '17:00', darkMode: false
+    };
+    await sset(userKey(username), fresh);
+    await sset('session', {username});
+    startSession(fresh);
+  } else {
+    const existing = await sget(userKey(username));
+    if(!existing || existing.password !== password){ showAuthError('Incorrect username or password.'); return; }
+    await sset('session', {username});
+    startSession(existing);
+  }
+});
+
+function showAuthError(msg){ authError.textContent = msg; authError.classList.remove('hidden'); }
+
+function startSession(data){
+  userData = data;
+  session = { username:data.username, name:data.name };
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').classList.add('active');
+  document.getElementById('user-name-label').textContent = data.name;
+  document.getElementById('user-av').textContent = data.name.charAt(0).toUpperCase();
+  if(data.darkMode) document.documentElement.classList.add('dark');
+  else document.documentElement.classList.remove('dark');
+  rescheduleMissed();
+  render();
+}
+
+document.getElementById('logout-btn').addEventListener('click', async ()=>{
+  await sset('session', null);
+  session = null; userData = null;
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('auth-screen').style.display='flex';
+  authForm.reset();
+});
+
+/* ============ Dark mode ============ */
+document.getElementById('dark-toggle').addEventListener('click', async ()=>{
+  document.documentElement.classList.toggle('dark');
+  userData.darkMode = document.documentElement.classList.contains('dark');
+  await persist();
+});
+
+/* ============ Persist current user data ============ */
+async function persist(){
+  if(!userData) return;
+  await sset(userKey(userData.username), userData);
+}
+
+/* ============ Nav ============ */
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    document.getElementById('view-title').textContent = btn.textContent.trim();
+    ['dashboard','subjects','planner','reports'].forEach(v=>{
+      document.getElementById('view-'+v).classList.toggle('hidden', v!==currentView);
+    });
+    render();
+  });
+});
+
+document.getElementById('today-str').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+/* ============ Reschedule missed tasks ============ */
+function rescheduleMissed(){
+  const t = todayISO();
+  let changed=false;
+  userData.tasks.forEach(task=>{
+    if(task.status==='pending' && task.date < t){
+      task.date = t;
+      task.rescheduled = true;
+      changed=true;
+    }
+  });
+  if(changed) persist();
+}
+
+/* ============ Time helpers ============ */
+function timeToMinutes(t){ const [h,m] = t.split(':').map(Number); return h*60+m; }
+function minutesToClock(mins){
+  mins = ((mins%1440)+1440)%1440;
+  let h = Math.floor(mins/60), m = mins%60;
+  const ampm = h>=12 ? 'PM':'AM';
+  let h12 = h%12; if(h12===0) h12=12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+function fmtDuration(mins){ return mins%60===0 ? `${mins/60}h` : `${mins}min`; }
+function partsFromTime24(t){
+  const [h,m] = (t||'09:00').split(':').map(Number);
+  const meridiem = h>=12 ? 'PM':'AM';
+  let h12 = h%12; if(h12===0) h12=12;
+  return {hour12:h12, minute:m, meridiem};
+}
+function timeFromParts(hour12, minute, meridiem){
+  let h = parseInt(hour12,10)%12;
+  if(meridiem==='PM') h+=12;
+  return `${String(h).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+}
+
+/* Fixed real-world break windows, included only when they fit inside the study range */
+function getBreaksForRange(startMin, endMin){
+  const mk = (label,s,e) => ({label, start:timeToMinutes(s), end:timeToMinutes(e)});
+  const candidates = [
+    { b: mk('Breakfast','09:00','10:00'), need: startMin < timeToMinutes('07:00') },
+    { b: mk('Tea Break','11:00','11:30'), need: true },
+    { b: mk('Lunch','13:00','14:00'), need: true },
+    { b: mk('Tea Break','16:00','16:15'), need: true },
+    { b: mk('Dinner','19:00','20:00'), need: endMin > timeToMinutes('17:00') },
+  ];
+  return candidates
+    .filter(c => c.need && startMin <= c.b.start && endMin >= c.b.end)
+    .map(c=>c.b)
+    .sort((a,b)=>a.start-b.start);
+}
+
+/* ============ Schedule generation ============ */
+function generateSchedule(){
+  const t = todayISO();
+  const active = userData.subjects.filter(s=>s.examDate >= t);
+  // wipe future auto-generated tasks/breaks (keep completed history + past)
+  userData.tasks = userData.tasks.filter(task => task.date < t || task.status==='completed');
+
+  if(active.length===0){ persist(); render(); return; }
+
+  const startMin = timeToMinutes(userData.startTime || '09:00');
+  const endMin = timeToMinutes(userData.endTime || '17:00');
+  const dayBreaks = getBreaksForRange(startMin, endMin);
+
+  // free study intervals = range minus fixed breaks
+  const freeIntervals = [];
+  let ptr = startMin;
+  dayBreaks.forEach(b=>{
+    if(b.start > ptr) freeIntervals.push({start:ptr, end:b.start});
+    ptr = Math.max(ptr, b.end);
+  });
+  if(endMin > ptr) freeIntervals.push({start:ptr, end:endMin});
+
+  // whole-hour slots only (leftover partial-hour minutes at interval edges go unused)
+  const hourSlots = [];
+  freeIntervals.forEach(iv=>{
+    let s = iv.start;
+    while(s+60 <= iv.end){ hourSlots.push({start:s, end:s+60}); s += 60; }
+  });
+  const dailyHours = hourSlots.length;
+  userData.dailyHours = dailyHours;
+
+  const horizon = active.reduce((m,s)=> s.examDate>m ? s.examDate : m, active[0].examDate);
+  const numDays = daysBetween(t, horizon)+1;
+
+  for(let i=0;i<numDays;i++){
+    const day = addDays(t,i);
+    const dueToday = active.filter(s=>s.examDate >= day);
+    if(dueToday.length===0) continue;
+
+    dayBreaks.forEach(b=>{
+      userData.tasks.push({
+        id: uid(), subjectId:'BREAK', date: day, hours: (b.end-b.start)/60,
+        status:'break', breakLabel:b.label, startClock:b.start, start:minutesToClock(b.start), end:minutesToClock(b.end)
+      });
+    });
+
+    if(dailyHours < 1) continue;
+
+    const weights = dueToday.map(s=>{
+      const daysLeft = Math.max(1, daysBetween(day, s.examDate));
+      return { s, w: DIFF_WEIGHT[s.difficulty] / daysLeft };
+    });
+    const totalW = weights.reduce((a,b)=>a+b.w,0);
+
+    let pairs = weights.map(({s,w})=>({ s, hours: Math.round(dailyHours * (w/totalW)) })).filter(p=>p.hours>=1);
+    // prioritize subjects with earlier exam dates (then harder difficulty)
+    pairs.sort((a,b)=> a.s.examDate!==b.s.examDate ? a.s.examDate.localeCompare(b.s.examDate) : DIFF_WEIGHT[b.s.difficulty]-DIFF_WEIGHT[a.s.difficulty]);
+
+    // expand into 1-hour units, then pack into the day's hour slots in priority order
+    const queue = [];
+    pairs.forEach(({s,hours})=>{ for(let k=0;k<hours;k++) queue.push(s); });
+
+    let cur = null;
+    const n = Math.min(queue.length, hourSlots.length);
+    for(let k=0;k<n;k++){
+      const subj = queue[k], slot = hourSlots[k];
+      if(cur && cur.subjectId===subj.id && cur.end===slot.start){
+        cur.end = slot.end; cur.hours += 1;
+      } else {
+        if(cur) userData.tasks.push({ id: uid(), subjectId:cur.subjectId, date:day, hours:cur.hours, status:'pending', startClock:cur.start, start:minutesToClock(cur.start), end:minutesToClock(cur.end) });
+        cur = { subjectId: subj.id, start: slot.start, end: slot.end, hours: 1 };
+      }
+    }
+    if(cur) userData.tasks.push({ id: uid(), subjectId:cur.subjectId, date:day, hours:cur.hours, status:'pending', startClock:cur.start, start:minutesToClock(cur.start), end:minutesToClock(cur.end) });
+  }
+  persist(); render();
+}
+
+/* ============ Streak ============ */
+function computeStreak(){
+  const hasCompleted = d => userData.tasks.some(tk=>tk.date===d && tk.status==='completed');
+  let streak = 0;
+  let day = todayISO();
+  if(!hasCompleted(day)) day = addDays(day,-1);
+  while(hasCompleted(day)){ streak++; day = addDays(day,-1); }
+  return streak;
+}
+function updateStreakBadge(){
+  const badge = document.getElementById('streak-badge');
+  if(badge) badge.textContent = `🔥 ${computeStreak()}`;
+}
+
+/* ============ Render dispatch ============ */
+function render(){
+  if(!userData) return;
+  updateStreakBadge();
+  if(currentView==='dashboard') renderDashboard();
+  if(currentView==='subjects') renderSubjects();
+  if(currentView==='planner') renderPlanner();
+  if(currentView==='reports') renderReports();
+}
+
+/* ============ Dashboard ============ */
+function renderDashboard(){
+  const el = document.getElementById('view-dashboard');
+  const t = todayISO();
+  const todays = userData.tasks.filter(tk=>tk.date===t).sort((a,b)=> (a.startClock||0)-(b.startClock||0));
+  const completed = userData.tasks.filter(tk=>tk.status==='completed').length;
+  const pending = userData.tasks.filter(tk=>tk.status==='pending').length;
+  const total = completed+pending;
+  const pct = total ? Math.round((completed/total)*100) : 0;
+  const upcoming = userData.subjects.filter(s=>s.examDate>=t).sort((a,b)=>a.examDate.localeCompare(b.examDate)).slice(0,5);
+
+  el.innerHTML = `
+    <div class="grid stats">
+      <div class="card stat"><div class="label">Today's Hours</div><div class="value amber">${todays.filter(tk=>tk.status!=='break').reduce((a,b)=>a+b.hours,0)}h</div></div>
+      <div class="card stat"><div class="label">Pending Tasks</div><div class="value">${pending}</div></div>
+      <div class="card stat"><div class="label">Completed</div><div class="value pine">${completed}</div></div>
+      <div class="card stat"><div class="label">Progress</div><div class="value ${pct>=70?'pine':pct>=35?'amber':'brick'}">${pct}%</div></div>
+      <div class="card stat"><div class="label">Study Streak</div><div class="value amber">🔥 ${computeStreak()}</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title">Today's schedule</div>
+        <div class="ruled-list" id="today-list"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">Upcoming exams</div>
+        ${upcoming.length? upcoming.map(s=>`
+          <div class="exam-row">
+            <span>${escapeHtml(s.name)} <span class="diff-pill diff-${s.difficulty}">${s.difficulty}</span></span>
+            <span class="days">${daysBetween(t,s.examDate)}d · ${fmtDate(s.examDate)}</span>
+          </div>`).join('') : `<div class="empty-note">No upcoming exams — add a subject to get started.</div>`}
+        <div class="site-credit">Website created by Yuvasri T</div>
+      </div>
+    </div>
+  `;
+  const list = document.getElementById('today-list');
+  if(todays.length===0){
+    list.innerHTML = `<div class="empty-note">Nothing scheduled today. Head to Planner to generate a schedule.</div>`;
+  } else {
+    list.innerHTML = todays.map(tk=>taskRowHtml(tk)).join('');
+    list.querySelectorAll('.chk').forEach(c=>c.addEventListener('click', onToggleTask));
+  }
+}
+
+const BREAK_ICONS = { 'Breakfast':'🍳', 'Tea Break':'☕', 'Lunch':'🍴', 'Dinner':'🍽️' };
+function taskRowHtml(tk){
+  if(tk.status==='break'){
+    const mins = Math.round(tk.hours*60);
+    return `
+    <div class="task-row break-row">
+      <span class="break-ic">${BREAK_ICONS[tk.breakLabel]||'🍴'}</span>
+      <div style="flex:1;">
+        <div class="task-name">${escapeHtml(tk.breakLabel||'Break')}</div>
+        <div class="task-meta">${tk.start} – ${tk.end}</div>
+      </div>
+      <span class="hrs">${fmtDuration(mins)}</span>
+    </div>`;
+  }
+  const s = userData.subjects.find(s=>s.id===tk.subjectId);
+  const name = s ? s.name : '(deleted subject)';
+  const time = tk.start && tk.end ? `${tk.start} – ${tk.end}` : '';
+  return `
+    <div class="task-row ${tk.status==='completed'?'done':''}">
+      <button class="chk ${tk.status==='completed'?'checked':''}" data-id="${tk.id}">${tk.status==='completed'?'✓':''}</button>
+      <div style="flex:1;">
+        <div class="task-name">${escapeHtml(name)}</div>
+        <div class="task-meta">${time}${s?` · <span class="diff-pill diff-${s.difficulty}">${s.difficulty}</span>`:''}${tk.rescheduled?' · rescheduled':''}</div>
+      </div>
+      <span class="hrs">${tk.hours}h</span>
+    </div>`;
+}
+
+async function onToggleTask(e){
+  const id = e.currentTarget.dataset.id;
+  const tk = userData.tasks.find(x=>x.id===id);
+  tk.status = tk.status==='completed' ? 'pending' : 'completed';
+  await persist();
+  render();
+}
+
+function subjName(id){ const s = userData.subjects.find(s=>s.id===id); return s?s.name:''; }
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+
+/* ============ Subjects ============ */
+function renderSubjects(){
+  const el = document.getElementById('view-subjects');
+  const t = todayISO();
+  el.innerHTML = `
+    <div class="toolbar">
+      <span style="color:var(--ink-soft);font-size:13px;">${userData.subjects.length} subject${userData.subjects.length!==1?'s':''}</span>
+      <button class="btn solid" id="add-subject-btn">+ Add subject</button>
+    </div>
+    <div class="card" style="padding:0;overflow:auto;">
+      <table>
+        <thead><tr><th>Subject</th><th>Exam date</th><th>Difficulty</th><th>Days left</th><th></th></tr></thead>
+        <tbody>
+        ${userData.subjects.length? userData.subjects.map(s=>`
+          <tr>
+            <td>${escapeHtml(s.name)}</td>
+            <td>${fmtDate(s.examDate)}</td>
+            <td><span class="diff-pill diff-${s.difficulty}">${s.difficulty}</span></td>
+            <td class="mono">${s.examDate>=t? daysBetween(t,s.examDate)+'d' : '<span style="color:var(--brick)">past</span>'}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button class="icon-btn edit-btn" data-id="${s.id}" title="Edit">✎</button>
+              <button class="icon-btn del del-btn" data-id="${s.id}" title="Delete">✕</button>
+            </td>
+          </tr>`).join('') : `<tr><td colspan="5" class="empty-note">No subjects yet. Add your first one to start planning.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('add-subject-btn').addEventListener('click', ()=>openSubjectModal());
+  el.querySelectorAll('.edit-btn').forEach(b=>b.addEventListener('click', ()=>openSubjectModal(b.dataset.id)));
+  el.querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click', ()=>deleteSubject(b.dataset.id)));
+}
+
+function openSubjectModal(id){
+  const s = id ? userData.subjects.find(x=>x.id===id) : null;
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-bg">
+      <div class="modal">
+        <h3>${s?'Edit subject':'Add subject'}</h3>
+        <div class="field"><label>Subject name</label><input id="m-name" type="text" value="${s?escapeHtml(s.name):''}" placeholder="e.g. Organic Chemistry"></div>
+        <div class="field"><label>Exam date</label><input id="m-date" type="date" value="${s?s.examDate:''}"></div>
+        <div class="field"><label>Difficulty</label>
+          <select id="m-diff">
+            <option value="Easy" ${s&&s.difficulty==='Easy'?'selected':''}>Easy</option>
+            <option value="Medium" ${(!s||s.difficulty==='Medium')?'selected':''}>Medium</option>
+            <option value="Hard" ${s&&s.difficulty==='Hard'?'selected':''}>Hard</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="m-cancel">Cancel</button>
+          <button class="btn solid" id="m-save">${s?'Save changes':'Add subject'}</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('m-cancel').addEventListener('click', closeModal);
+  document.getElementById('m-save').addEventListener('click', async ()=>{
+    const name = document.getElementById('m-name').value.trim();
+    const date = document.getElementById('m-date').value;
+    const diff = document.getElementById('m-diff').value;
+    if(!name || !date){ return; }
+    if(s){ s.name=name; s.examDate=date; s.difficulty=diff; }
+    else { userData.subjects.push({id:uid(), name, examDate:date, difficulty:diff}); }
+    await persist();
+    closeModal();
+    renderSubjects();
+    if(currentView==='dashboard') renderDashboard();
+  });
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
+
+async function deleteSubject(id){
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-bg"><div class="modal">
+      <h3>Delete subject?</h3>
+      <p style="color:var(--ink-soft);font-size:13px;">This removes the subject and its scheduled (not-yet-completed) tasks. This can't be undone.</p>
+      <div class="modal-actions">
+        <button class="btn" id="d-cancel">Cancel</button>
+        <button class="btn warn" id="d-confirm">Delete</button>
+      </div>
+    </div></div>`;
+  document.getElementById('d-cancel').addEventListener('click', closeModal);
+  document.getElementById('d-confirm').addEventListener('click', async ()=>{
+    userData.subjects = userData.subjects.filter(s=>s.id!==id);
+    userData.tasks = userData.tasks.filter(tk=>tk.subjectId!==id || tk.status==='completed');
+    await persist();
+    closeModal();
+    renderSubjects();
+  });
+}
+
+/* ============ Planner ============ */
+function timePickerHtml(prefix, time24){
+  const parts = partsFromTime24(time24);
+  const hourOpts = Array.from({length:12},(_,i)=>i+1).map(h=>`<option value="${h}" ${h===parts.hour12?'selected':''}>${h}</option>`).join('');
+  const minOpts = ['00','15','30','45'].map(m=>`<option value="${m}" ${Number(m)===parts.minute?'selected':''}>${m}</option>`).join('');
+  return `<div class="time-picker">
+    <select id="${prefix}-hour" class="mono">${hourOpts}</select>
+    <span class="colon">:</span>
+    <select id="${prefix}-min" class="mono">${minOpts}</select>
+    <select id="${prefix}-ampm">
+      <option value="AM" ${parts.meridiem==='AM'?'selected':''}>AM</option>
+      <option value="PM" ${parts.meridiem==='PM'?'selected':''}>PM</option>
+    </select>
+  </div>`;
+}
+function renderPlanner(){
+  const el = document.getElementById('view-planner');
+  const t = todayISO();
+  const future = userData.tasks.filter(tk=>tk.date>=t).sort((a,b)=> a.date===b.date ? (a.startClock||0)-(b.startClock||0) : a.date.localeCompare(b.date));
+  const byDay = {};
+  future.forEach(tk=>{ (byDay[tk.date] = byDay[tk.date]||[]).push(tk); });
+  const days = Object.keys(byDay).sort();
+
+  el.innerHTML = `
+    <div class="hours-bar">
+      <div>
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Study start time</label>
+        ${timePickerHtml('start', userData.startTime||'09:00')}
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Study end time</label>
+        ${timePickerHtml('end', userData.endTime||'17:00')}
+      </div>
+      <button class="btn solid" id="gen-btn">Generate schedule</button>
+      <button class="btn" id="pdf-btn">Download as PDF</button>
+      <span style="color:var(--ink-soft);font-size:12.5px;max-width:280px;">Prioritizes subjects with closer exam dates and higher difficulty, and fits in breakfast, tea, lunch and dinner breaks automatically where they fall in range.</span>
+    </div>
+    <div id="day-list">
+      ${days.length? days.map(d=>{
+        const items = byDay[d];
+        const tot = items.filter(tk=>tk.status!=='break').reduce((a,b)=>a+b.hours,0);
+        const cls = d===t ? 'today' : '';
+        return `<div class="day-block ${cls}">
+          <div class="dh"><span class="d">${fmtDateShort(d)}${d===t?' · today':''}</span><span class="tot mono">${tot}h planned</span></div>
+          <div class="ruled-list">${items.map(tk=>taskRowHtml(tk)).join('')}</div>
+        </div>`;
+      }).join('') : `<div class="card"><div class="empty-note">No schedule yet. Add subjects with exam dates, set your start/end time, then click "Generate schedule".</div></div>`}
+    </div>
+  `;
+  document.getElementById('gen-btn').addEventListener('click', async ()=>{
+    const st = timeFromParts(document.getElementById('start-hour').value, document.getElementById('start-min').value, document.getElementById('start-ampm').value);
+    const en = timeFromParts(document.getElementById('end-hour').value, document.getElementById('end-min').value, document.getElementById('end-ampm').value);
+    userData.startTime = st;
+    userData.endTime = en;
+    await persist();
+    generateSchedule();
+  });
+  document.getElementById('pdf-btn').addEventListener('click', downloadPdf);
+  el.querySelectorAll('.chk').forEach(c=>c.addEventListener('click', async (e)=>{ await onToggleTask(e); renderPlanner(); }));
+}
+
+function downloadPdf(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const t = todayISO();
+  const future = userData.tasks.filter(tk=>tk.date>=t).sort((a,b)=> a.date===b.date ? (a.startClock||0)-(b.startClock||0) : a.date.localeCompare(b.date));
+  doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  doc.text('Studyline — Study Schedule', 14, 18);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text(`Generated for ${userData.name} on ${fmtDate(t)}`, 14, 25);
+  let y = 36;
+  const byDay = {};
+  future.forEach(tk=>{ (byDay[tk.date]=byDay[tk.date]||[]).push(tk); });
+  Object.keys(byDay).sort().forEach(d=>{
+    if(y>270){ doc.addPage(); y=20; }
+    doc.setFont('helvetica','bold'); doc.setFontSize(11);
+    doc.text(fmtDateShort(d), 14, y); y+=6;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    byDay[d].forEach(tk=>{
+      const timeStr = tk.start && tk.end ? `${tk.start} - ${tk.end}  ` : '';
+      let line;
+      if(tk.status==='break'){ line = `${timeStr}${tk.breakLabel||'Break'} — ${fmtDuration(Math.round(tk.hours*60))}`; }
+      else{
+        const s = userData.subjects.find(s=>s.id===tk.subjectId);
+        line = `${timeStr}${s?s.name:'—'}  (${s?s.difficulty:''})  —  ${tk.hours}h  [${tk.status}]`;
+      }
+      if(y>280){ doc.addPage(); y=20; }
+      doc.text('• '+line, 18, y); y+=6;
+    });
+    y+=3;
+  });
+  if(future.length===0){ doc.text('No upcoming tasks scheduled.', 14, y); }
+  doc.save('studyline-schedule.pdf');
+}
+
+/* ============ Reports ============ */
+function renderReports(){
+  const el = document.getElementById('view-reports');
+  const t = todayISO();
+  const totalHours = userData.tasks.filter(tk=>tk.status==='completed').reduce((a,b)=>a+b.hours,0);
+
+  // this week, Monday to Sunday
+  const wkStart = mondayOf(t);
+  const week = [];
+  for(let i=0;i<7;i++){ week.push(addDays(wkStart,i)); }
+  const weekVals = week.map(d=> userData.tasks.filter(tk=>tk.date===d && tk.status==='completed').reduce((a,b)=>a+b.hours,0));
+  const weekMax = Math.max(1, ...weekVals);
+
+  // last 4 Monday-start weeks (monthly)
+  const weeks = [];
+  for(let w=3; w>=0; w--){
+    const start = addDays(wkStart, -7*w);
+    const end = addDays(start, 6);
+    const hrs = userData.tasks.filter(tk=> tk.status==='completed' && tk.date>=start && tk.date<=end).reduce((a,b)=>a+b.hours,0);
+    weeks.push({label:`${fmtDateShort(start).split(',')[0]}`, hrs});
+  }
+  const monthMax = Math.max(1, ...weeks.map(w=>w.hrs));
+
+  const completed = userData.tasks.filter(tk=>tk.status==='completed').length;
+  const pending = userData.tasks.filter(tk=>tk.status==='pending').length;
+  const total = completed+pending;
+  const pct = total? Math.round((completed/total)*100):0;
+
+  el.innerHTML = `
+    <div class="grid stats">
+      <div class="card stat"><div class="label">Total study hours</div><div class="value pine">${totalHours}h</div></div>
+      <div class="card stat"><div class="label">This week</div><div class="value amber">${weekVals.reduce((a,b)=>a+b,0)}h</div></div>
+      <div class="card stat"><div class="label">Tasks completed</div><div class="value">${completed}</div></div>
+      <div class="card stat"><div class="label">Overall progress</div><div class="value ${pct>=70?'pine':pct>=35?'amber':'brick'}">${pct}%</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title">Weekly study report (hours/day)</div>
+        <div class="bars">
+          ${week.map((d,i)=>`
+            <div class="bar-col">
+              <span class="val">${weekVals[i]||''}</span>
+              <div class="bar" style="height:${(weekVals[i]/weekMax*120)||2}px"></div>
+              <span class="lbl">${fmtDateShort(d).slice(0,3)}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Progress</div>
+        <div class="ring-wrap">
+          ${ringSvg(pct)}
+          <div style="font-size:13px;">
+            <div><span class="legend-dot" style="background:var(--pine);"></span>Completed — ${completed}</div>
+            <div style="margin-top:6px;"><span class="legend-dot" style="background:var(--line);"></span>Pending — ${pending}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title">Monthly report (hours/week, last 4 weeks)</div>
+      <div class="bars">
+        ${weeks.map(w=>`
+          <div class="bar-col">
+            <span class="val">${w.hrs||''}</span>
+            <div class="bar" style="height:${(w.hrs/monthMax*120)||2}px;background:var(--amber);"></div>
+            <span class="lbl">${w.label}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function ringSvg(pct){
+  const r=42, c=2*Math.PI*r, off = c - (pct/100)*c;
+  return `<svg width="110" height="110" viewBox="0 0 110 110" style="flex:none;">
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--pine)" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 55 55)"/>
+    <text x="55" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" fill="var(--ink)">${pct}%</text>
+  </svg>`;
+}
+
+/* ============ Boot ============ */
+(async function boot(){
+  showStorageWarningIfNeeded();
+  const s = await sget('session');
+  if(s && s.username){
+    const data = await sget(userKey(s.username));
+    if(data){ startSession(data); return; }
+  }
+})();
+</script>
+</body>
+</html>
